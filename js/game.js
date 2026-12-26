@@ -5,6 +5,7 @@ const hudLevelEl = document.getElementById("hudLevel");
 const hudScoreEl = document.getElementById("hudScore");
 const hudTimeEl = document.getElementById("hudTime");
 const hudStatusEl = document.getElementById("hudStatus");
+const pauseBtn = document.getElementById("pauseBtn");
 const restartBtn = document.getElementById("restartBtn");
 
 const GRID_SIZE = 40;
@@ -211,7 +212,8 @@ const player = {
   color: "#38bdf8",
 };
 
-let gameState = "playing"; // "playing" | "detected" | "won" | "timeout"
+let gameState = "playing"; // "playing" | "detected" | "won" | "timeout" | "menu"
+let isPaused = false;
 let alertLevel = "none"; // "none" | "caution" | "danger"
 let score = 0;
 let timeRemaining = 60;
@@ -318,6 +320,8 @@ function loadLevel(index) {
     alerted: false,
   }));
   timeRemaining = currentLevelIndex === 0 ? 60 : 90;
+  isPaused = false;
+  pauseBtn.textContent = "Pause";
   resetPlayer();
   updateHud();
 }
@@ -327,6 +331,10 @@ const keys = {};
 window.addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();
   keys[key] = true;
+
+  if (key === "p" && gameState === "playing") {
+    togglePause();
+  }
 
   if (key === "r") {
     if (gameState === "detected" || gameState === "timeout") {
@@ -1014,6 +1022,22 @@ function drawOverlay() {
     ctx.globalAlpha = 1;
   }
 
+  if (gameState === "playing" && isPaused) {
+    ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Click Resume or Press P to Continue", canvas.width / 2, canvas.height / 2 + 24);
+    return;
+  }
+
   if (gameState === "playing") return;
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
@@ -1098,7 +1122,7 @@ function gameLoop(now) {
     flashAlpha = Math.max(0, flashAlpha - dt * 1.2);
   }
 
-  if (gameState === "playing") {
+  if (gameState === "playing" && !isPaused) {
     timeRemaining = Math.max(0, timeRemaining - dt);
     if (timeRemaining <= 0) {
       gameState = "timeout";
@@ -1169,6 +1193,18 @@ backToMenuBtn.addEventListener("click", () => {
 returnMenuBtn.addEventListener("click", () => {
   playSound("restart");
   showScreen(mainMenu);
+});
+
+function togglePause() {
+  if (gameState !== "playing") return;
+  isPaused = !isPaused;
+  pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+  playSound("restart");
+}
+
+pauseBtn.addEventListener("click", () => {
+  togglePause();
+  pauseBtn.blur();
 });
 
 restartBtn.addEventListener("click", () => {
