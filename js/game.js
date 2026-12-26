@@ -7,6 +7,7 @@ const hudTimeEl = document.getElementById("hudTime");
 const hudStatusEl = document.getElementById("hudStatus");
 const pauseBtn = document.getElementById("pauseBtn");
 const restartBtn = document.getElementById("restartBtn");
+const menuBtn = document.getElementById("menuBtn");
 
 const GRID_SIZE = 40;
 
@@ -312,6 +313,15 @@ function loadLevel(index) {
   timeRemaining = currentLevelIndex === 0 ? 60 : 90;
   isPaused = false;
   pauseBtn.textContent = "Pause";
+  alertLevel = "none";
+  flashAlpha = 0;
+  stepSoundTimer = 0;
+  player.dx = 0;
+  player.dy = 0;
+  player.isMoving = false;
+  for (const k in keys) {
+    keys[k] = false;
+  }
   resetPlayer();
   updateHud();
 }
@@ -660,9 +670,12 @@ function checkDetection() {
     }
   }
 
-  // Check if player reached the exit zone
-  if (circleRectCollide(player.x, player.y, player.radius, exitPoint)) {
+  // Check if player reached the exit zone (with 4px tolerance)
+  if (circleRectCollide(player.x, player.y, player.radius + 4, exitPoint)) {
     gameState = "won";
+    player.dx = 0;
+    player.dy = 0;
+    player.isMoving = false;
     score += 500 + Math.ceil(timeRemaining) * 10;
     flashColor = "#4ade80";
     flashAlpha = 0.3;
@@ -917,18 +930,24 @@ function drawOverlay() {
     ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   } else if (gameState === "won") {
     ctx.fillStyle = "#4ade80";
-    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.font = "bold 38px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText("LEVEL COMPLETE!", canvas.width / 2, canvas.height / 2 - 18);
+    const isFinalLevel = currentLevelIndex >= levels.length - 1;
+    ctx.fillText(
+      isFinalLevel ? "VICTORY! ALL LEVELS CLEARED!" : "LEVEL COMPLETE!",
+      canvas.width / 2,
+      canvas.height / 2 - 24
+    );
 
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "18px system-ui, sans-serif";
-    const nextLabel =
-      currentLevelIndex < levels.length - 1
-        ? "Press R for Next Level"
-        : "Press R to Play Again";
-    ctx.fillText(nextLabel, canvas.width / 2, canvas.height / 2 + 24);
+    if (isFinalLevel) {
+      ctx.fillText(`Final Score: ${score}`, canvas.width / 2, canvas.height / 2 + 12);
+      ctx.fillText("Press R to Play Again", canvas.width / 2, canvas.height / 2 + 42);
+    } else {
+      ctx.fillText("Press R for Next Level", canvas.width / 2, canvas.height / 2 + 20);
+    }
   } else if (gameState === "timeout") {
     ctx.fillStyle = "#fbbf24";
     ctx.font = "bold 42px system-ui, sans-serif";
@@ -1073,6 +1092,18 @@ restartBtn.addEventListener("click", () => {
   playSound("restart");
   loadLevel(currentLevelIndex);
   restartBtn.blur();
+});
+
+menuBtn.addEventListener("click", () => {
+  playSound("restart");
+  gameState = "menu";
+  isPaused = false;
+  pauseBtn.textContent = "Pause";
+  for (const k in keys) {
+    keys[k] = false;
+  }
+  showScreen(mainMenu);
+  menuBtn.blur();
 });
 
 loadLevel(0);
