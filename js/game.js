@@ -289,17 +289,7 @@ function updateHud() {
   } else if (gameState === "won") {
     hudStatusEl.textContent = "Cleared!";
     hudStatusEl.classList.add("status-won");
-  } else if (gameState === "timeout") {
-    hudStatusEl.textContent = "Time's Up!";
-    hudStatusEl.classList.add("status-timeout");
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
+  }
     ctx.font = "18px system-ui, sans-serif";
     ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
@@ -344,16 +334,6 @@ window.addEventListener("keydown", (e) => {
       if (nextIndex === 0) score = 0;
       loadLevel(nextIndex);
     }
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 });
 window.addEventListener("keyup", (e) => {
@@ -403,66 +383,8 @@ function updateMovingObstacles(dt) {
         player.y += pushY;
       }
     }
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
-const obstacles = [
-  // Outer perimeter walls
-  { x: 0, y: 0, width: 960, height: 20 },
-  { x: 0, y: 620, width: 960, height: 20 },
-  { x: 0, y: 0, width: 20, height: 640 },
-  { x: 940, y: 0, width: 20, height: 640 },
-
-  // Two simple cover blocks for learning line-of-sight
-  { x: 260, y: 340, width: 120, height: 40 },
-  { x: 560, y: 220, width: 120, height: 40 },
-];
-
-// Two guards with predictable, beginner-friendly patterns
-const guards = [
-  {
-    x: 420,
-    y: 440,
-    radius: 15,
-    speed: 75,
-    angle: -Math.PI / 2,
-    fov: Math.PI / 3,       // 60-degree vision cone
-    range: 170,
-    rotationSpeed: 0.75,    // slow, predictable rotation
-    scanAngles: [-Math.PI / 2, 0, Math.PI / 2, 0],
-    scanIndex: 0,
-    pauseTimer: 0.8,
-    pauseDuration: 1.0,
-    color: "#ef4444",
-  },
-  {
-    x: 620,
-    y: 160,
-    radius: 15,
-    speed: 75,
-    angle: Math.PI,
-    fov: Math.PI / 3,
-    range: 170,
-    rotationSpeed: 0.75,
-    waypoints: [
-      { x: 620, y: 160 },
-      { x: 460, y: 160 },
-    ],
-    waypointIndex: 1,
-    pauseTimer: 0.8,
-    pauseDuration: 1.0,
-    color: "#ef4444",
-  },
-];
 
 function drawBackground() {
   // Subtle grid across the floor
@@ -487,16 +409,6 @@ function drawBackground() {
   ctx.fillStyle = "rgba(30, 41, 59, 0.45)";
   for (const zone of movementZones) {
     ctx.fillRect(zone.x, zone.y, zone.width, zone.height);
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -551,16 +463,6 @@ function drawObstacles() {
   for (const m of movingObstacles) {
     ctx.fillRect(m.x, m.y, m.width, m.height);
     ctx.strokeRect(m.x, m.y, m.width, m.height);
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -706,16 +608,6 @@ function updateGuards(dt) {
     } else {
       guard.angle = normalizeAngle(guard.angle + Math.sign(diff) * maxStep);
     }
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -776,16 +668,6 @@ function checkDetection() {
     flashAlpha = 0.3;
     playSound("win");
     updateHud();
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -874,16 +756,6 @@ function drawGuards() {
     ctx.fill();
 
     ctx.restore();
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -961,16 +833,6 @@ function updatePlayer(dt) {
   const nextY = player.y + player.dy * dt;
   if (!collidesWithObstacles(player.x, nextY, player.radius)) {
     player.y = nextY;
-  } else if (gameState === "timeout") {
-    ctx.fillStyle = "#fbbf24";
-    ctx.font = "bold 42px system-ui, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
-
-    ctx.fillStyle = "#e2e8f0";
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
