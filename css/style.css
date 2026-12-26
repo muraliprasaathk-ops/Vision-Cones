@@ -45,13 +45,20 @@ body {
   border-radius: 6px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
   display: block;
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  aspect-ratio: 3 / 2;
 }
 
 .hud-bar {
-  width: 960px;
+  width: 100%;
+  max-width: 960px;
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
   background-color: #151b2b;
   border: 1px solid #2d3748;
   border-radius: 6px;
@@ -255,7 +262,9 @@ body {
 
 .game-footer {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 20px;
   font-size: 0.85rem;
   color: #cbd5e1;
 }
