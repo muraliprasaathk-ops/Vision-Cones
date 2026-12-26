@@ -85,7 +85,7 @@ const guards = [
     fov: Math.PI / 3,       // 60-degree vision cone
     range: 170,
     rotationSpeed: 0.75,    // slow, predictable rotation
-    scanAngles: [-Math.PI / 2, 0, Math.PI / 2],
+    scanAngles: [-Math.PI / 2, 0, Math.PI / 2, 0],
     scanIndex: 0,
     pauseTimer: 0.8,
     pauseDuration: 1.0,
@@ -302,18 +302,48 @@ function checkDetection() {
   }
 }
 
+function castRay(originX, originY, angle, maxRange) {
+  const step = 4;
+  const cos = Math.cos(angle);
+  const sin = Math.sin(angle);
+
+  for (let dist = 0; dist <= maxRange; dist += step) {
+    const px = originX + cos * dist;
+    const py = originY + sin * dist;
+
+    for (const wall of obstacles) {
+      if (
+        px >= wall.x &&
+        px <= wall.x + wall.width &&
+        py >= wall.y &&
+        py <= wall.y + wall.height
+      ) {
+        return { x: px, y: py };
+      }
+    }
+  }
+
+  return {
+    x: originX + cos * maxRange,
+    y: originY + sin * maxRange,
+  };
+}
+
 function drawGuards() {
+  const rayCount = 40;
+
   for (const guard of guards) {
-    // Vision cone
+    // Wall-occluded vision cone
+    const startAngle = guard.angle - guard.fov / 2;
+    const angleStep = guard.fov / rayCount;
+
     ctx.beginPath();
     ctx.moveTo(guard.x, guard.y);
-    ctx.arc(
-      guard.x,
-      guard.y,
-      guard.range,
-      guard.angle - guard.fov / 2,
-      guard.angle + guard.fov / 2
-    );
+    for (let i = 0; i <= rayCount; i++) {
+      const rayAngle = startAngle + i * angleStep;
+      const hit = castRay(guard.x, guard.y, rayAngle, guard.range);
+      ctx.lineTo(hit.x, hit.y);
+    }
     ctx.closePath();
     ctx.fillStyle = guard.alerted
       ? "rgba(239, 68, 68, 0.35)"
