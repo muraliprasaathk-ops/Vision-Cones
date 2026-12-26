@@ -289,9 +289,9 @@ function updateHud() {
   } else if (gameState === "won") {
     hudStatusEl.textContent = "Cleared!";
     hudStatusEl.classList.add("status-won");
-  }
-    ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
+  } else if (gameState === "timeout") {
+    hudStatusEl.textContent = "Time's Up!";
+    hudStatusEl.classList.add("status-timeout");
   }
 }
 
