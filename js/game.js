@@ -261,6 +261,16 @@ function updateMovingObstacles(dt) {
         m.dir = 1;
       }
     }
+
+    // Gently push player out if a moving blocker slides into them
+    if (circleRectCollide(player.x, player.y, player.radius, m)) {
+      const pushX = m.startX !== undefined ? m.dir * m.speed * dt : 0;
+      const pushY = m.startY !== undefined ? m.dir * m.speed * dt : 0;
+      if (!collidesWithObstacles(player.x + pushX, player.y + pushY, player.radius)) {
+        player.x += pushX;
+        player.y += pushY;
+      }
+    }
   }
 }
 const obstacles = [
