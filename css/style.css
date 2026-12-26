@@ -47,6 +47,41 @@ body {
   display: block;
 }
 
+.hud-bar {
+  width: 960px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #151b2b;
+  border: 1px solid #2d3748;
+  border-radius: 6px;
+  padding: 10px 20px;
+}
+
+.hud-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.hud-value {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.status-playing  { color: #38bdf8; }
+.status-detected { color: #f87171; }
+.status-won      { color: #4ade80; }
+.status-timeout  { color: #fbbf24; }
+
 .game-footer {
   display: flex;
   gap: 20px;

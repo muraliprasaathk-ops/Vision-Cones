@@ -10,8 +10,27 @@
   <main class="game-container">
     <header class="game-header">
       <h1>Vision Cones</h1>
-      <p class="subtitle">Training Ground — Reach the exit without entering a guard's vision cone</p>
+      <p class="subtitle">Reach the exit without entering a guard's vision cone</p>
     </header>
+
+    <section class="hud-bar" aria-label="Game HUD">
+      <div class="hud-item">
+        <span class="hud-label">Level</span>
+        <span id="hudLevel" class="hud-value">1 / 2</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Score</span>
+        <span id="hudScore" class="hud-value">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Time</span>
+        <span id="hudTime" class="hud-value">60s</span>
+      </div>
+      <div class="hud-item">
+        <span class="hud-label">Status</span>
+        <span id="hudStatus" class="hud-value status-playing">Stealth</span>
+      </div>
+    </section>
 
     <canvas id="gameCanvas" width="960" height="640"></canvas>
 

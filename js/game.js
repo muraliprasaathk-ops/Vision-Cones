@@ -1,6 +1,11 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+const hudLevelEl = document.getElementById("hudLevel");
+const hudScoreEl = document.getElementById("hudScore");
+const hudTimeEl = document.getElementById("hudTime");
+const hudStatusEl = document.getElementById("hudStatus");
+
 const GRID_SIZE = 40;
 
 const levels = [
@@ -191,7 +196,40 @@ const player = {
   color: "#38bdf8",
 };
 
-let gameState = "playing"; // "playing" | "detected" | "won"
+let gameState = "playing"; // "playing" | "detected" | "won" | "timeout"
+let score = 0;
+let timeRemaining = 60;
+
+function updateHud() {
+  hudLevelEl.textContent = `${currentLevelIndex + 1} / ${levels.length}`;
+  hudScoreEl.textContent = score;
+  hudTimeEl.textContent = `${Math.ceil(timeRemaining)}s`;
+
+  hudStatusEl.className = "hud-value";
+  if (gameState === "playing") {
+    hudStatusEl.textContent = "Stealth";
+    hudStatusEl.classList.add("status-playing");
+  } else if (gameState === "detected") {
+    hudStatusEl.textContent = "Detected!";
+    hudStatusEl.classList.add("status-detected");
+  } else if (gameState === "won") {
+    hudStatusEl.textContent = "Cleared!";
+    hudStatusEl.classList.add("status-won");
+  } else if (gameState === "timeout") {
+    hudStatusEl.textContent = "Time's Up!";
+    hudStatusEl.classList.add("status-timeout");
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
+  }
+}
 
 function loadLevel(index) {
   currentLevelIndex = index;
@@ -206,7 +244,9 @@ function loadLevel(index) {
     waypoints: g.waypoints ? g.waypoints.map((w) => ({ ...w })) : undefined,
     alerted: false,
   }));
+  timeRemaining = currentLevelIndex === 0 ? 60 : 90;
   resetPlayer();
+  updateHud();
 }
 
 // Track keyboard input
@@ -216,12 +256,23 @@ window.addEventListener("keydown", (e) => {
   keys[key] = true;
 
   if (key === "r") {
-    if (gameState === "detected") {
-      resetPlayer();
+    if (gameState === "detected" || gameState === "timeout") {
+      loadLevel(currentLevelIndex);
     } else if (gameState === "won") {
       const nextIndex = (currentLevelIndex + 1) % levels.length;
+      if (nextIndex === 0) score = 0;
       loadLevel(nextIndex);
     }
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 });
 window.addEventListener("keyup", (e) => {
@@ -271,6 +322,16 @@ function updateMovingObstacles(dt) {
         player.y += pushY;
       }
     }
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 const obstacles = [
@@ -345,6 +406,16 @@ function drawBackground() {
   ctx.fillStyle = "rgba(30, 41, 59, 0.45)";
   for (const zone of movementZones) {
     ctx.fillRect(zone.x, zone.y, zone.width, zone.height);
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -379,6 +450,16 @@ function drawObstacles() {
   for (const m of movingObstacles) {
     ctx.fillRect(m.x, m.y, m.width, m.height);
     ctx.strokeRect(m.x, m.y, m.width, m.height);
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -505,6 +586,16 @@ function updateGuards(dt) {
     } else {
       guard.angle = normalizeAngle(guard.angle + Math.sign(diff) * maxStep);
     }
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -526,6 +617,18 @@ function checkDetection() {
   // Check if player reached the exit zone
   if (circleRectCollide(player.x, player.y, player.radius, exitPoint)) {
     gameState = "won";
+    score += 500 + Math.ceil(timeRemaining) * 10;
+    updateHud();
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -612,6 +715,16 @@ function drawGuards() {
     ctx.fill();
 
     ctx.restore();
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -674,6 +787,16 @@ function updatePlayer(dt) {
   const nextY = player.y + player.dy * dt;
   if (!collidesWithObstacles(player.x, nextY, player.radius)) {
     player.y = nextY;
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -733,6 +856,16 @@ function drawOverlay() {
         ? "Press R for Next Level"
         : "Press R to Play Again";
     ctx.fillText(nextLabel, canvas.width / 2, canvas.height / 2 + 24);
+  } else if (gameState === "timeout") {
+    ctx.fillStyle = "#fbbf24";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("TIME'S UP!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
   }
 }
 
@@ -757,10 +890,15 @@ function gameLoop(now) {
   lastTime = now;
 
   if (gameState === "playing") {
+    timeRemaining = Math.max(0, timeRemaining - dt);
+    if (timeRemaining <= 0) {
+      gameState = "timeout";
+    }
     updatePlayer(dt);
     updateMovingObstacles(dt);
     updateGuards(dt);
     checkDetection();
+    updateHud();
   }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
