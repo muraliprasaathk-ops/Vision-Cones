@@ -27,6 +27,7 @@ Navigate through security-patrolled facilities by reading guard patrol patterns,
 ## Level Progression
 1. **Level 1: Training Ground** — Open floor with 2 predictable guards, 2 cover blocks, and 1 safe zone.
 2. **Level 2: Security Wing** — Narrow corridors, 4 independent guards (rotating sentries + patrolling guards), 2 moving blockers, and 2 strategic safe zones.
+Reaching an exit displays a level-complete message, then automatically loads the next level and resets the player and guards. After the final level, press `R` to play again.
 
 ---
 
