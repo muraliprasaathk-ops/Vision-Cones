@@ -72,29 +72,35 @@ const guards = [
   {
     x: 380,
     y: 440,
-    radius: 14,
-    angle: -Math.PI / 2, // Facing up
-    fov: Math.PI / 3,
-    range: 180,
-    color: "#f87171",
+    radius: 15,
+    speed: 90,              // movement speed (px/s)
+    angle: -Math.PI / 2,    // viewing direction (facing up)
+    fov: Math.PI / 3,       // 60-degree vision cone
+    range: 180,             // detection range (px)
+    rotationSpeed: 0.8,     // rotation speed (rad/s)
+    color: "#ef4444",
   },
   {
     x: 620,
     y: 320,
-    radius: 14,
-    angle: Math.PI, // Facing left
+    radius: 15,
+    speed: 100,
+    angle: Math.PI,         // facing left
     fov: Math.PI / 3,
     range: 180,
-    color: "#f87171",
+    rotationSpeed: 1.0,
+    color: "#ef4444",
   },
   {
     x: 540,
     y: 140,
-    radius: 14,
-    angle: 0, // Facing right
-    fov: Math.PI / 3,
+    radius: 15,
+    speed: 85,
+    angle: 0,               // facing right
+    fov: Math.PI / 2.5,     // 72-degree vision cone
     range: 200,
-    color: "#f87171",
+    rotationSpeed: 0.7,
+    color: "#ef4444",
   },
 ];
 
@@ -169,14 +175,36 @@ function drawGuards() {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Guard body
+    // Guard sprite (distinct red diamond/armored shape with directional emitter)
+    ctx.save();
+    ctx.translate(guard.x, guard.y);
+    ctx.rotate(guard.angle);
+
+    // Armored diamond body
     ctx.beginPath();
-    ctx.arc(guard.x, guard.y, guard.radius, 0, Math.PI * 2);
+    ctx.moveTo(guard.radius, 0);
+    ctx.lineTo(0, guard.radius);
+    ctx.lineTo(-guard.radius, 0);
+    ctx.lineTo(0, -guard.radius);
+    ctx.closePath();
     ctx.fillStyle = guard.color;
     ctx.fill();
-    ctx.strokeStyle = "#fecaca";
+    ctx.strokeStyle = "#fca5a5";
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    // Center badge & directional emitter
+    ctx.beginPath();
+    ctx.arc(0, 0, 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#7f1d1d";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(guard.radius - 3, 0, 3, 0, Math.PI * 2);
+    ctx.fillStyle = "#fde047";
+    ctx.fill();
+
+    ctx.restore();
   }
 }
 
