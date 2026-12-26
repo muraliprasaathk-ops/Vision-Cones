@@ -209,6 +209,7 @@ const player = {
 };
 
 let gameState = "playing"; // "playing" | "detected" | "won" | "timeout"
+let alertLevel = "none"; // "none" | "caution" | "danger"
 let score = 0;
 let timeRemaining = 60;
 let stepSoundTimer = 0;
@@ -711,7 +712,31 @@ function circleCircleCollide(a, b) {
   return dist < a.radius + b.radius;
 }
 
+function getGuardProximityAlert(guard) {
+  if (isPlayerInSafeZone()) return "none";
+
+  const dx = player.x - guard.x;
+  const dy = player.y - guard.y;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist > guard.range + 75) return "none";
+  if (!hasLineOfSight(guard.x, guard.y, player.x, player.y)) return "none";
+
+  const angleToPlayer = Math.atan2(dy, dx);
+  const angleDiff = Math.abs(normalizeAngle(angleToPlayer - guard.angle));
+
+  if (dist <= guard.range + 30 && angleDiff <= guard.fov * 0.65) {
+    return "danger";
+  }
+  if (angleDiff <= guard.fov * 0.85) {
+    return "caution";
+  }
+  return "none";
+}
+
 function checkDetection() {
+  alertLevel = "none";
+
   for (const guard of guards) {
     // Trigger detection on either vision cone entry or direct physical contact
     guard.alerted = isPlayerInGuardCone(guard) || circleCircleCollide(player, guard);
@@ -721,6 +746,13 @@ function checkDetection() {
       flashAlpha = 0.35;
       playSound("detected");
       return;
+    }
+
+    const prox = getGuardProximityAlert(guard);
+    if (prox === "danger") {
+      alertLevel = "danger";
+    } else if (prox === "caution" && alertLevel === "none") {
+      alertLevel = "caution";
     }
   }
 
@@ -921,6 +953,15 @@ function updatePlayer(dt) {
 }
 
 function drawPlayer() {
+  // Alert proximity ring around player
+  if (gameState === "playing" && alertLevel !== "none") {
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.radius + 7, 0, Math.PI * 2);
+    ctx.strokeStyle = alertLevel === "danger" ? "#f97316" : "#fbbf24";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+  }
+
   ctx.save();
   ctx.translate(player.x, player.y);
   ctx.rotate(player.angle);
@@ -1008,6 +1049,24 @@ function drawHud() {
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   ctx.fillText(levels[currentLevelIndex].name, 40, 44);
+
+  // Top-center proximity warning pill
+  if (gameState === "playing" && alertLevel !== "none") {
+    const isDanger = alertLevel === "danger";
+    const msg = isDanger ? "DANGER: Almost Spotted!" : "CAUTION: Guard Nearby";
+    const pillColor = isDanger ? "#f97316" : "#fbbf24";
+
+    ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.fillRect(canvas.width / 2 - 115, 28, 230, 32);
+    ctx.strokeStyle = pillColor;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(canvas.width / 2 - 115, 28, 230, 32);
+
+    ctx.fillStyle = pillColor;
+    ctx.font = "bold 13px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(msg, canvas.width / 2, 44);
+  }
 }
 
 let lastTime = performance.now();
