@@ -200,6 +200,58 @@ const player = {
 let gameState = "playing"; // "playing" | "detected" | "won" | "timeout"
 let score = 0;
 let timeRemaining = 60;
+let stepSoundTimer = 0;
+let flashAlpha = 0;
+let flashColor = "#f87171";
+
+// Lightweight Web Audio API synthesizer (no external audio files required)
+let audioCtx = null;
+function getAudioContext() {
+  if (!audioCtx) {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) audioCtx = new AudioCtx();
+  }
+  if (audioCtx && audioCtx.state === "suspended") {
+    audioCtx.resume();
+  }
+  return audioCtx;
+}
+
+function playTone(freq, duration, type = "sine", volume = 0.08, delay = 0) {
+  const ctxAudio = getAudioContext();
+  if (!ctxAudio) return;
+
+  const osc = ctxAudio.createOscillator();
+  const gain = ctxAudio.createGain();
+  const startTime = ctxAudio.currentTime + delay;
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+
+  gain.gain.setValueAtTime(volume, startTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+  osc.connect(gain);
+  gain.connect(ctxAudio.destination);
+
+  osc.start(startTime);
+  osc.stop(startTime + duration);
+}
+
+function playSound(event) {
+  if (event === "step") {
+    playTone(180, 0.04, "triangle", 0.025);
+  } else if (event === "detected") {
+    playTone(440, 0.14, "sawtooth", 0.09, 0);
+    playTone(310, 0.22, "sawtooth", 0.09, 0.12);
+  } else if (event === "win") {
+    playTone(523.25, 0.12, "sine", 0.09, 0);
+    playTone(659.25, 0.12, "sine", 0.09, 0.1);
+    playTone(783.99, 0.22, "sine", 0.1, 0.2);
+  } else if (event === "restart") {
+    playTone(320, 0.07, "sine", 0.05);
+  }
+}
 
 function updateHud() {
   hudLevelEl.textContent = `${currentLevelIndex + 1} / ${levels.length}`;
@@ -207,6 +259,10 @@ function updateHud() {
   hudTimeEl.textContent = `${Math.ceil(timeRemaining)}s`;
 
   hudStatusEl.className = "hud-value";
+  if (flashAlpha > 0) {
+    flashAlpha = Math.max(0, flashAlpha - dt * 1.2);
+  }
+
   if (gameState === "playing") {
     hudStatusEl.textContent = "Stealth";
     hudStatusEl.classList.add("status-playing");
@@ -611,6 +667,9 @@ function checkDetection() {
     guard.alerted = isPlayerInGuardCone(guard) || circleCircleCollide(player, guard);
     if (guard.alerted) {
       gameState = "detected";
+      flashColor = "#ef4444";
+      flashAlpha = 0.35;
+      playSound("detected");
       return;
     }
   }
@@ -619,6 +678,9 @@ function checkDetection() {
   if (circleRectCollide(player.x, player.y, player.radius, exitPoint)) {
     gameState = "won";
     score += 500 + Math.ceil(timeRemaining) * 10;
+    flashColor = "#4ade80";
+    flashAlpha = 0.3;
+    playSound("win");
     updateHud();
   } else if (gameState === "timeout") {
     ctx.fillStyle = "#fbbf24";
@@ -777,6 +839,13 @@ function updatePlayer(dt) {
 
   if (moveX !== 0 || moveY !== 0) {
     player.angle = Math.atan2(moveY, moveX);
+    stepSoundTimer -= dt;
+    if (stepSoundTimer <= 0) {
+      playSound("step");
+      stepSoundTimer = 0.28;
+    }
+  } else {
+    stepSoundTimer = 0;
   }
 
   // Axis-separated movement for smooth wall sliding
@@ -828,6 +897,13 @@ function drawPlayer() {
 }
 
 function drawOverlay() {
+  if (flashAlpha > 0) {
+    ctx.fillStyle = flashColor;
+    ctx.globalAlpha = flashAlpha;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalAlpha = 1;
+  }
+
   if (gameState === "playing") return;
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
@@ -890,6 +966,10 @@ function gameLoop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05); // Cap delta time
   lastTime = now;
 
+  if (flashAlpha > 0) {
+    flashAlpha = Math.max(0, flashAlpha - dt * 1.2);
+  }
+
   if (gameState === "playing") {
     timeRemaining = Math.max(0, timeRemaining - dt);
     if (timeRemaining <= 0) {
@@ -917,6 +997,7 @@ function gameLoop(now) {
 }
 
 restartBtn.addEventListener("click", () => {
+  playSound("restart");
   loadLevel(currentLevelIndex);
   restartBtn.blur();
 });
