@@ -34,8 +34,21 @@ const player = {
   x: startPoint.x + startPoint.width / 2,
   y: startPoint.y + startPoint.height / 2,
   radius: 14,
+  speed: 220, // pixels per second
+  angle: 0,   // facing direction in radians
+  dx: 0,
+  dy: 0,
   color: "#38bdf8",
 };
+
+// Track keyboard input
+const keys = {};
+window.addEventListener("keydown", (e) => {
+  keys[e.key.toLowerCase()] = true;
+});
+window.addEventListener("keyup", (e) => {
+  keys[e.key.toLowerCase()] = false;
+});
 
 // Walls and cover obstacles
 const obstacles = [
@@ -167,17 +180,102 @@ function drawGuards() {
   }
 }
 
+function circleRectCollide(cx, cy, radius, rect) {
+  const closestX = Math.max(rect.x, Math.min(cx, rect.x + rect.width));
+  const closestY = Math.max(rect.y, Math.min(cy, rect.y + rect.height));
+  const distX = cx - closestX;
+  const distY = cy - closestY;
+  return distX * distX + distY * distY < radius * radius;
+}
+
+function collidesWithObstacles(x, y, radius) {
+  // Keep within canvas bounds
+  if (
+    x - radius < 0 ||
+    x + radius > canvas.width ||
+    y - radius < 0 ||
+    y + radius > canvas.height
+  ) {
+    return true;
+  }
+
+  for (const wall of obstacles) {
+    if (circleRectCollide(x, y, radius, wall)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function updatePlayer(dt) {
+  let moveX = 0;
+  let moveY = 0;
+
+  if (keys["w"] || keys["arrowup"]) moveY -= 1;
+  if (keys["s"] || keys["arrowdown"]) moveY += 1;
+  if (keys["a"] || keys["arrowleft"]) moveX -= 1;
+  if (keys["d"] || keys["arrowright"]) moveX += 1;
+
+  // Normalize diagonal movement
+  if (moveX !== 0 && moveY !== 0) {
+    const inv = 1 / Math.SQRT2;
+    moveX *= inv;
+    moveY *= inv;
+  }
+
+  player.dx = moveX * player.speed;
+  player.dy = moveY * player.speed;
+
+  if (moveX !== 0 || moveY !== 0) {
+    player.angle = Math.atan2(moveY, moveX);
+  }
+
+  // Axis-separated movement for smooth wall sliding
+  const nextX = player.x + player.dx * dt;
+  if (!collidesWithObstacles(nextX, player.y, player.radius)) {
+    player.x = nextX;
+  }
+
+  const nextY = player.y + player.dy * dt;
+  if (!collidesWithObstacles(player.x, nextY, player.radius)) {
+    player.y = nextY;
+  }
+}
+
 function drawPlayer() {
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.rotate(player.angle);
+
+  // Outer glow / body
   ctx.beginPath();
-  ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+  ctx.arc(0, 0, player.radius, 0, Math.PI * 2);
   ctx.fillStyle = player.color;
   ctx.fill();
   ctx.strokeStyle = "#bae6fd";
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 2.5;
   ctx.stroke();
+
+  // Directional visor/nose indicator
+  ctx.beginPath();
+  ctx.moveTo(player.radius - 2, 0);
+  ctx.lineTo(4, -5);
+  ctx.lineTo(4, 5);
+  ctx.closePath();
+  ctx.fillStyle = "#f8fafc";
+  ctx.fill();
+
+  ctx.restore();
 }
 
-function render() {
+let lastTime = performance.now();
+
+function gameLoop(now) {
+  const dt = Math.min((now - lastTime) / 1000, 0.05); // Cap delta time
+  lastTime = now;
+
+  updatePlayer(dt);
+
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   drawBackground();
@@ -187,7 +285,7 @@ function render() {
   drawGuards();
   drawPlayer();
 
-  requestAnimationFrame(render);
+  requestAnimationFrame(gameLoop);
 }
 
-requestAnimationFrame(render);
+requestAnimationFrame(gameLoop);
