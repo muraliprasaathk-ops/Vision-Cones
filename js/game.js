@@ -15,6 +15,11 @@ const levels = [
     movementZones: [{ x: 40, y: 40, width: 880, height: 560 }],
     startPoint: { x: 60, y: 500, width: 80, height: 80, color: "#60a5fa" },
     exitPoint: { x: 820, y: 60, width: 80, height: 80, color: "#4ade80" },
+    safeZones: [
+      { x: 260, y: 420, width: 64, height: 64 },
+      { x: 580, y: 200, width: 64, height: 64 },
+    ],
+    safeZones: [{ x: 180, y: 260, width: 64, height: 64 }],
     obstacles: [
       { x: 0, y: 0, width: 960, height: 20 },
       { x: 0, y: 620, width: 960, height: 20 },
@@ -70,6 +75,11 @@ const levels = [
     ],
     startPoint: { x: 60, y: 500, width: 80, height: 80, color: "#60a5fa" },
     exitPoint: { x: 820, y: 60, width: 80, height: 80, color: "#4ade80" },
+    safeZones: [
+      { x: 260, y: 420, width: 64, height: 64 },
+      { x: 580, y: 200, width: 64, height: 64 },
+    ],
+    safeZones: [{ x: 180, y: 260, width: 64, height: 64 }],
     obstacles: [
       { x: 0, y: 0, width: 960, height: 20 },
       { x: 0, y: 620, width: 960, height: 20 },
@@ -184,6 +194,7 @@ let startPoint = {};
 let exitPoint = {};
 let obstacles = [];
 let movingObstacles = [];
+let safeZones = [];
 let guards = [];
 
 const player = {
@@ -296,6 +307,7 @@ function loadLevel(index) {
   exitPoint = lvl.exitPoint;
   obstacles = lvl.obstacles;
   movingObstacles = lvl.movingObstacles.map((m) => ({ ...m }));
+  safeZones = lvl.safeZones || [];
   guards = lvl.guards.map((g) => ({
     ...g,
     waypoints: g.waypoints ? g.waypoints.map((w) => ({ ...w })) : undefined,
@@ -491,6 +503,26 @@ function drawZone(zone, label) {
   ctx.fillText(label, zone.x + zone.width / 2, zone.y + 8);
 }
 
+function drawSafeZones() {
+  for (const sz of safeZones) {
+    ctx.fillStyle = "rgba(20, 184, 166, 0.18)";
+    ctx.fillRect(sz.x, sz.y, sz.width, sz.height);
+
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = "#14b8a6";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(sz.x, sz.y, sz.width, sz.height);
+    ctx.restore();
+
+    ctx.fillStyle = "#2dd4bf";
+    ctx.font = "bold 11px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("SAFE", sz.x + sz.width / 2, sz.y + sz.height / 2);
+  }
+}
+
 function drawObstacles() {
   ctx.fillStyle = "#475569";
   ctx.strokeStyle = "#64748b";
@@ -565,7 +597,25 @@ function hasLineOfSight(x1, y1, x2, y2) {
   return true;
 }
 
+function isPlayerInSafeZone() {
+  for (const sz of safeZones) {
+    if (
+      player.x >= sz.x &&
+      player.x <= sz.x + sz.width &&
+      player.y >= sz.y &&
+      player.y <= sz.y + sz.height
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function isPlayerInGuardCone(guard) {
+  if (isPlayerInSafeZone()) {
+    return false;
+  }
+
   const dx = player.x - guard.x;
   const dy = player.y - guard.y;
   const dist = Math.hypot(dx, dy);
@@ -987,6 +1037,7 @@ function gameLoop(now) {
   drawBackground();
   drawZone(startPoint, "START");
   drawZone(exitPoint, "EXIT");
+  drawSafeZones();
   drawObstacles();
   drawGuards();
   drawPlayer();
