@@ -69,5 +69,6 @@ body {
 
 .dot.player { background-color: #38bdf8; }
 .dot.guard  { background-color: #f87171; }
+.dot.start  { background-color: #60a5fa; }
 .dot.exit   { background-color: #4ade80; }
 .dot.wall   { background-color: #475569; border-radius: 2px; }

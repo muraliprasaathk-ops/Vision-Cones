@@ -3,59 +3,91 @@ const ctx = canvas.getContext("2d");
 
 const GRID_SIZE = 40;
 
-// Training environment entities
+// Designated movement zones (pathways & safe areas)
+const movementZones = [
+  { x: 40, y: 480, width: 200, height: 120 },  // Lower-left entry corridor
+  { x: 240, y: 360, width: 480, height: 160 }, // Central stealth hall
+  { x: 680, y: 120, width: 200, height: 280 }, // Right-side approach
+  { x: 160, y: 80, width: 520, height: 160 },  // Upper corridor to exit
+];
+
+// Visible starting point
+const startPoint = {
+  x: 60,
+  y: 500,
+  width: 80,
+  height: 80,
+  color: "#60a5fa",
+};
+
+// Visible destination area
+const exitPoint = {
+  x: 820,
+  y: 60,
+  width: 80,
+  height: 80,
+  color: "#4ade80",
+};
+
+// Player positioned at the start zone
 const player = {
-  x: 80,
-  y: 520,
+  x: startPoint.x + startPoint.width / 2,
+  y: startPoint.y + startPoint.height / 2,
   radius: 14,
   color: "#38bdf8",
 };
 
-const exitPoint = {
-  x: 700,
-  y: 60,
-  width: 56,
-  height: 56,
-  color: "#4ade80",
-};
-
+// Walls and cover obstacles
 const obstacles = [
-  // Outer border walls
-  { x: 0, y: 0, width: 800, height: 20 },
-  { x: 0, y: 580, width: 800, height: 20 },
-  { x: 0, y: 0, width: 20, height: 600 },
-  { x: 780, y: 0, width: 20, height: 600 },
+  // Outer perimeter walls
+  { x: 0, y: 0, width: 960, height: 20 },
+  { x: 0, y: 620, width: 960, height: 20 },
+  { x: 0, y: 0, width: 20, height: 640 },
+  { x: 940, y: 0, width: 20, height: 640 },
 
-  // Training cover blocks
-  { x: 180, y: 380, width: 120, height: 40 },
-  { x: 420, y: 260, width: 40, height: 180 },
-  { x: 260, y: 140, width: 160, height: 40 },
-  { x: 560, y: 180, width: 120, height: 40 },
+  // Interior walls & cover pillars
+  { x: 200, y: 440, width: 40, height: 180 },
+  { x: 200, y: 240, width: 240, height: 40 },
+  { x: 520, y: 240, width: 40, height: 200 },
+  { x: 680, y: 400, width: 160, height: 40 },
+  { x: 360, y: 80, width: 40, height: 120 },
+  { x: 680, y: 160, width: 140, height: 40 },
 ];
 
+// Guards positioned with clear patrol/visibility areas
 const guards = [
   {
-    x: 340,
-    y: 460,
+    x: 380,
+    y: 440,
     radius: 14,
     angle: -Math.PI / 2, // Facing up
-    fov: Math.PI / 3,    // 60 degrees
-    range: 170,
+    fov: Math.PI / 3,
+    range: 180,
     color: "#f87171",
   },
   {
-    x: 600,
-    y: 340,
+    x: 620,
+    y: 320,
     radius: 14,
-    angle: Math.PI,       // Facing left
-    fov: Math.PI / 3,    // 60 degrees
-    range: 190,
+    angle: Math.PI, // Facing left
+    fov: Math.PI / 3,
+    range: 180,
+    color: "#f87171",
+  },
+  {
+    x: 540,
+    y: 140,
+    radius: 14,
+    angle: 0, // Facing right
+    fov: Math.PI / 3,
+    range: 200,
     color: "#f87171",
   },
 ];
 
-function drawGrid() {
-  ctx.strokeStyle = "#1a2030";
+function drawBackground() {
+  // Subtle grid across the floor
+  ctx.strokeStyle = "#192030";
   ctx.lineWidth = 1;
 
   for (let x = 0; x <= canvas.width; x += GRID_SIZE) {
@@ -71,12 +103,33 @@ function drawGrid() {
     ctx.lineTo(canvas.width, y);
     ctx.stroke();
   }
+
+  // Designated movement pathways
+  ctx.fillStyle = "rgba(30, 41, 59, 0.45)";
+  for (const zone of movementZones) {
+    ctx.fillRect(zone.x, zone.y, zone.width, zone.height);
+  }
+}
+
+function drawZone(zone, label) {
+  ctx.fillStyle = zone.color + "26"; // ~15% opacity
+  ctx.fillRect(zone.x, zone.y, zone.width, zone.height);
+
+  ctx.strokeStyle = zone.color;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(zone.x, zone.y, zone.width, zone.height);
+
+  ctx.fillStyle = zone.color;
+  ctx.font = "bold 12px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillText(label, zone.x + zone.width / 2, zone.y + 8);
 }
 
 function drawObstacles() {
   ctx.fillStyle = "#475569";
   ctx.strokeStyle = "#64748b";
-  ctx.lineWidth = 1;
+  ctx.lineWidth = 1.5;
 
   for (const wall of obstacles) {
     ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
@@ -84,28 +137,9 @@ function drawObstacles() {
   }
 }
 
-function drawExit() {
-  ctx.fillStyle = "rgba(74, 222, 128, 0.2)";
-  ctx.fillRect(exitPoint.x, exitPoint.y, exitPoint.width, exitPoint.height);
-
-  ctx.strokeStyle = exitPoint.color;
-  ctx.lineWidth = 2;
-  ctx.strokeRect(exitPoint.x, exitPoint.y, exitPoint.width, exitPoint.height);
-
-  ctx.fillStyle = exitPoint.color;
-  ctx.font = "bold 12px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(
-    "EXIT",
-    exitPoint.x + exitPoint.width / 2,
-    exitPoint.y + exitPoint.height / 2
-  );
-}
-
 function drawGuards() {
   for (const guard of guards) {
-    // Vision cone sector
+    // Vision cone
     ctx.beginPath();
     ctx.moveTo(guard.x, guard.y);
     ctx.arc(
@@ -116,7 +150,7 @@ function drawGuards() {
       guard.angle + guard.fov / 2
     );
     ctx.closePath();
-    ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+    ctx.fillStyle = "rgba(250, 204, 21, 0.2)";
     ctx.fill();
     ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
     ctx.lineWidth = 1.5;
@@ -146,8 +180,9 @@ function drawPlayer() {
 function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-  drawGrid();
-  drawExit();
+  drawBackground();
+  drawZone(startPoint, "START");
+  drawZone(exitPoint, "EXIT");
   drawObstacles();
   drawGuards();
   drawPlayer();
