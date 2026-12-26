@@ -7,7 +7,52 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <main class="game-container">
+  <!-- Main Menu Screen -->
+  <section id="mainMenu" class="menu-screen">
+    <div class="menu-card">
+      <div class="menu-badge">STEALTH SIMULATION</div>
+      <h1 class="menu-title">Vision Cones</h1>
+      <p class="menu-intro">
+        Infiltrate the security facility, avoid the guards' changing vision cones,
+        and reach the green exit zone before time runs out.
+      </p>
+      <div class="menu-actions">
+        <button id="playBtn" class="menu-btn primary" type="button">Play</button>
+        <button id="instructionsBtn" class="menu-btn" type="button">Instructions</button>
+        <button id="exitBtn" class="menu-btn danger" type="button">Exit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Instructions Screen -->
+  <section id="instructionsScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="menu-subtitle">How to Play</h2>
+      <ul class="instructions-list">
+        <li><strong>Move:</strong> Use <code>W A S D</code> or <code>Arrow Keys</code> to navigate.</li>
+        <li><strong>Avoid Detection:</strong> Stay out of yellow guard vision cones and do not touch guards.</li>
+        <li><strong>Use Cover:</strong> Solid walls and moving blockers block guard sightlines.</li>
+        <li><strong>Objective:</strong> Reach the green <code>EXIT</code> zone before the timer hits zero.</li>
+        <li><strong>Restart / Next:</strong> Press <code>R</code> or click <strong>Restart</strong> at any time.</li>
+      </ul>
+      <div class="menu-actions">
+        <button id="backToMenuBtn" class="menu-btn primary" type="button">Back to Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exit Screen -->
+  <section id="exitScreen" class="menu-screen hidden">
+    <div class="menu-card">
+      <h2 class="menu-subtitle">Session Ended</h2>
+      <p class="menu-intro">Thank you for playing Vision Cones. You may close this tab or return to the main menu.</p>
+      <div class="menu-actions">
+        <button id="returnMenuBtn" class="menu-btn primary" type="button">Return to Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="gameContainer" class="game-container hidden">
     <header class="game-header">
       <h1>Vision Cones</h1>
       <p class="subtitle">Reach the exit without entering a guard's vision cone</p>

@@ -996,6 +996,52 @@ function gameLoop(now) {
   requestAnimationFrame(gameLoop);
 }
 
+const mainMenu = document.getElementById("mainMenu");
+const instructionsScreen = document.getElementById("instructionsScreen");
+const exitScreen = document.getElementById("exitScreen");
+const gameContainer = document.getElementById("gameContainer");
+
+const playBtn = document.getElementById("playBtn");
+const instructionsBtn = document.getElementById("instructionsBtn");
+const exitBtn = document.getElementById("exitBtn");
+const backToMenuBtn = document.getElementById("backToMenuBtn");
+const returnMenuBtn = document.getElementById("returnMenuBtn");
+
+function showScreen(screen) {
+  mainMenu.classList.add("hidden");
+  instructionsScreen.classList.add("hidden");
+  exitScreen.classList.add("hidden");
+  gameContainer.classList.add("hidden");
+  screen.classList.remove("hidden");
+}
+
+playBtn.addEventListener("click", () => {
+  playSound("restart");
+  score = 0;
+  showScreen(gameContainer);
+  loadLevel(0);
+});
+
+instructionsBtn.addEventListener("click", () => {
+  playSound("restart");
+  showScreen(instructionsScreen);
+});
+
+exitBtn.addEventListener("click", () => {
+  playSound("restart");
+  showScreen(exitScreen);
+});
+
+backToMenuBtn.addEventListener("click", () => {
+  playSound("restart");
+  showScreen(mainMenu);
+});
+
+returnMenuBtn.addEventListener("click", () => {
+  playSound("restart");
+  showScreen(mainMenu);
+});
+
 restartBtn.addEventListener("click", () => {
   playSound("restart");
   loadLevel(currentLevelIndex);
@@ -1003,4 +1049,5 @@ restartBtn.addEventListener("click", () => {
 });
 
 loadLevel(0);
+gameState = "menu";
 requestAnimationFrame(gameLoop);

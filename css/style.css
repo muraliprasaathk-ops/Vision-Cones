@@ -99,6 +99,127 @@ body {
   border-color: #64748b;
 }
 
+.hidden {
+  display: none !important;
+}
+
+.menu-screen {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.12), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(30, 41, 59, 0.35) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(90deg, rgba(30, 41, 59, 0.35) 0 1px, transparent 1px 40px),
+    #0b0d14;
+  padding: 20px;
+}
+
+.menu-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: rgba(18, 22, 34, 0.95);
+  border: 1px solid #334155;
+  border-radius: 10px;
+  padding: 36px 32px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+}
+
+.menu-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #38bdf8;
+  background-color: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin-bottom: 14px;
+}
+
+.menu-title {
+  font-size: 2.25rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  margin-bottom: 12px;
+}
+
+.menu-subtitle {
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #f8fafc;
+  margin-bottom: 16px;
+}
+
+.menu-intro {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: #94a3b8;
+  margin-bottom: 26px;
+}
+
+.instructions-list {
+  text-align: left;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 26px;
+  font-size: 0.92rem;
+  color: #cbd5e1;
+}
+
+.instructions-list code {
+  background-color: #1e293b;
+  color: #38bdf8;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-btn {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 12px 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.menu-btn:hover {
+  background-color: #334155;
+  border-color: #64748b;
+}
+
+.menu-btn.primary {
+  background-color: #0284c7;
+  border-color: #38bdf8;
+}
+
+.menu-btn.primary:hover {
+  background-color: #0369a1;
+}
+
+.menu-btn.danger:hover {
+  background-color: #7f1d1d;
+  border-color: #f87171;
+}
+
 .game-footer {
   display: flex;
   gap: 20px;
