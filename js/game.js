@@ -49,7 +49,7 @@ window.addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();
   keys[key] = true;
 
-  if (key === "r" && gameState === "detected") {
+  if (key === "r" && (gameState === "detected" || gameState === "won")) {
     resetPlayer();
   }
 });
@@ -305,13 +305,24 @@ function updateGuards(dt) {
   }
 }
 
+function circleCircleCollide(a, b) {
+  const dist = Math.hypot(a.x - b.x, a.y - b.y);
+  return dist < a.radius + b.radius;
+}
+
 function checkDetection() {
   for (const guard of guards) {
-    guard.alerted = isPlayerInGuardCone(guard);
+    // Trigger detection on either vision cone entry or direct physical contact
+    guard.alerted = isPlayerInGuardCone(guard) || circleCircleCollide(player, guard);
     if (guard.alerted) {
       gameState = "detected";
       return;
     }
+  }
+
+  // Check if player reached the exit zone
+  if (circleRectCollide(player.x, player.y, player.radius, exitPoint)) {
+    gameState = "won";
   }
 }
 
@@ -460,20 +471,32 @@ function drawPlayer() {
 }
 
 function drawOverlay() {
-  if (gameState !== "detected") return;
+  if (gameState === "playing") return;
 
   ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.fillStyle = "#f87171";
-  ctx.font = "bold 42px system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("DETECTED!", canvas.width / 2, canvas.height / 2 - 18);
+  if (gameState === "detected") {
+    ctx.fillStyle = "#f87171";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("DETECTED!", canvas.width / 2, canvas.height / 2 - 18);
 
-  ctx.fillStyle = "#e2e8f0";
-  ctx.font = "18px system-ui, sans-serif";
-  ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
+  } else if (gameState === "won") {
+    ctx.fillStyle = "#4ade80";
+    ctx.font = "bold 42px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("LEVEL COMPLETE!", canvas.width / 2, canvas.height / 2 - 18);
+
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "18px system-ui, sans-serif";
+    ctx.fillText("Press R to Play Again", canvas.width / 2, canvas.height / 2 + 24);
+  }
 }
 
 let lastTime = performance.now();
