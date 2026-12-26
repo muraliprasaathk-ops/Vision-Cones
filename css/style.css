@@ -82,6 +82,23 @@ body {
 .status-won      { color: #4ade80; }
 .status-timeout  { color: #fbbf24; }
 
+.hud-btn {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #475569;
+  border-radius: 4px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-btn:hover {
+  background-color: #334155;
+  border-color: #64748b;
+}
+
 .game-footer {
   display: flex;
   gap: 20px;

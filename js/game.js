@@ -5,6 +5,7 @@ const hudLevelEl = document.getElementById("hudLevel");
 const hudScoreEl = document.getElementById("hudScore");
 const hudTimeEl = document.getElementById("hudTime");
 const hudStatusEl = document.getElementById("hudStatus");
+const restartBtn = document.getElementById("restartBtn");
 
 const GRID_SIZE = 40;
 
@@ -914,6 +915,11 @@ function gameLoop(now) {
 
   requestAnimationFrame(gameLoop);
 }
+
+restartBtn.addEventListener("click", () => {
+  loadLevel(currentLevelIndex);
+  restartBtn.blur();
+});
 
 loadLevel(0);
 requestAnimationFrame(gameLoop);
