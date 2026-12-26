@@ -3,12 +3,9 @@ const ctx = canvas.getContext("2d");
 
 const GRID_SIZE = 40;
 
-// Designated movement zones (pathways & safe areas)
+// Designated movement zones (open training floor)
 const movementZones = [
-  { x: 40, y: 480, width: 200, height: 120 },  // Lower-left entry corridor
-  { x: 240, y: 360, width: 480, height: 160 }, // Central stealth hall
-  { x: 680, y: 120, width: 200, height: 280 }, // Right-side approach
-  { x: 160, y: 80, width: 520, height: 160 },  // Upper corridor to exit
+  { x: 40, y: 40, width: 880, height: 560 },
 ];
 
 // Visible starting point
@@ -64,7 +61,7 @@ function resetPlayer() {
   gameState = "playing";
 }
 
-// Walls and cover obstacles
+// Walls and cover obstacles (minimal, beginner-friendly layout)
 const obstacles = [
   // Outer perimeter walls
   { x: 0, y: 0, width: 960, height: 20 },
@@ -72,65 +69,44 @@ const obstacles = [
   { x: 0, y: 0, width: 20, height: 640 },
   { x: 940, y: 0, width: 20, height: 640 },
 
-  // Interior walls & cover pillars
-  { x: 200, y: 440, width: 40, height: 180 },
-  { x: 200, y: 240, width: 240, height: 40 },
-  { x: 520, y: 240, width: 40, height: 200 },
-  { x: 680, y: 400, width: 160, height: 40 },
-  { x: 360, y: 80, width: 40, height: 120 },
-  { x: 680, y: 160, width: 140, height: 40 },
+  // Two simple cover blocks for learning line-of-sight
+  { x: 260, y: 340, width: 120, height: 40 },
+  { x: 560, y: 220, width: 120, height: 40 },
 ];
 
-// Guards positioned with clear patrol/visibility areas
+// Two guards with predictable, beginner-friendly patterns
 const guards = [
   {
-    x: 380,
+    x: 420,
     y: 440,
     radius: 15,
-    speed: 90,
+    speed: 75,
     angle: -Math.PI / 2,
-    fov: Math.PI / 3,
-    range: 180,
-    rotationSpeed: 1.1,     // rad/s
-    scanAngles: [-Math.PI / 2, -Math.PI / 6, -Math.PI * 0.83],
+    fov: Math.PI / 3,       // 60-degree vision cone
+    range: 170,
+    rotationSpeed: 0.75,    // slow, predictable rotation
+    scanAngles: [-Math.PI / 2, 0, Math.PI / 2],
     scanIndex: 0,
-    pauseTimer: 0.6,
-    pauseDuration: 0.8,
+    pauseTimer: 0.8,
+    pauseDuration: 1.0,
     color: "#ef4444",
   },
   {
     x: 620,
-    y: 320,
+    y: 160,
     radius: 15,
-    speed: 95,
+    speed: 75,
     angle: Math.PI,
     fov: Math.PI / 3,
-    range: 180,
-    rotationSpeed: 1.2,
+    range: 170,
+    rotationSpeed: 0.75,
     waypoints: [
-      { x: 620, y: 320 },
-      { x: 620, y: 480 },
-      { x: 420, y: 480 },
-      { x: 620, y: 480 },
+      { x: 620, y: 160 },
+      { x: 460, y: 160 },
     ],
     waypointIndex: 1,
-    pauseTimer: 0.4,
-    pauseDuration: 0.6,
-    color: "#ef4444",
-  },
-  {
-    x: 540,
-    y: 140,
-    radius: 15,
-    speed: 85,
-    angle: 0,
-    fov: Math.PI / 2.5,
-    range: 200,
-    rotationSpeed: 0.9,
-    scanAngles: [0, Math.PI / 3, -Math.PI / 4],
-    scanIndex: 0,
-    pauseTimer: 0.7,
-    pauseDuration: 0.9,
+    pauseTimer: 0.8,
+    pauseDuration: 1.0,
     color: "#ef4444",
   },
 ];
