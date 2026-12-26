@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision Cones — 2D Stealth Game</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="game-container">
+    <header class="game-header">
+      <h1>Vision Cones</h1>
+      <p class="subtitle">Training Ground — Reach the exit without entering a guard's vision cone</p>
+    </header>
+
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+    <footer class="game-footer">
+      <span class="legend"><i class="dot player"></i> Player</span>
+      <span class="legend"><i class="dot guard"></i> Guard</span>
+      <span class="legend"><i class="dot exit"></i> Exit</span>
+      <span class="legend"><i class="dot wall"></i> Obstacle</span>
+    </footer>
+  </main>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
