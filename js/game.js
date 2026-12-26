@@ -470,15 +470,23 @@ function updateGuards(dt) {
         guard.pauseTimer = guard.pauseDuration;
       } else {
         const moveAngle = Math.atan2(dy, dx);
-        guard.angle = moveAngle; // Connect movement direction to vision cone
-        guard.x = Math.max(
-          20 + guard.radius,
-          Math.min(canvas.width - 20 - guard.radius, guard.x + (dx / dist) * step)
-        );
-        guard.y = Math.max(
-          20 + guard.radius,
-          Math.min(canvas.height - 20 - guard.radius, guard.y + (dy / dist) * step)
-        );
+        const angleDiff = normalizeAngle(moveAngle - guard.angle);
+        const maxTurn = (guard.rotationSpeed || 2.0) * 2.5 * dt;
+
+        // Smoothly turn toward the waypoint before/while walking
+        if (Math.abs(angleDiff) > maxTurn) {
+          guard.angle = normalizeAngle(guard.angle + Math.sign(angleDiff) * maxTurn);
+        } else {
+          guard.angle = moveAngle;
+          guard.x = Math.max(
+            20 + guard.radius,
+            Math.min(canvas.width - 20 - guard.radius, guard.x + (dx / dist) * step)
+          );
+          guard.y = Math.max(
+            20 + guard.radius,
+            Math.min(canvas.height - 20 - guard.radius, guard.y + (dy / dist) * step)
+          );
+        }
       }
       continue;
     }
