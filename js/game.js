@@ -203,6 +203,9 @@ const player = {
   radius: 14,
   speed: 220,
   angle: 0,
+  renderAngle: 0,
+  animTime: 0,
+  isMoving: false,
   dx: 0,
   dy: 0,
   color: "#38bdf8",
@@ -639,6 +642,7 @@ function isPlayerInGuardCone(guard) {
 
 function updateGuards(dt) {
   for (const guard of guards) {
+    guard.animTime = (guard.animTime || 0) + dt;
     if (guard.pauseTimer > 0) {
       guard.pauseTimer -= dt;
       continue;
@@ -848,14 +852,16 @@ function drawGuards() {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Center badge & directional emitter
+    // Center badge & pulsing directional emitter
     ctx.beginPath();
     ctx.arc(0, 0, 5, 0, Math.PI * 2);
     ctx.fillStyle = "#7f1d1d";
     ctx.fill();
 
+    const emitterRadius =
+      3 + Math.sin((guard.animTime || 0) * 8) * 0.7;
     ctx.beginPath();
-    ctx.arc(guard.radius - 3, 0, 3, 0, Math.PI * 2);
+    ctx.arc(guard.radius - 3, 0, emitterRadius, 0, Math.PI * 2);
     ctx.fillStyle = "#fde047";
     ctx.fill();
 
@@ -901,6 +907,7 @@ function collidesWithObstacles(x, y, radius) {
 }
 
 function updatePlayer(dt) {
+  player.animTime += dt;
   let moveX = 0;
   let moveY = 0;
 
@@ -918,8 +925,9 @@ function updatePlayer(dt) {
 
   player.dx = moveX * player.speed;
   player.dy = moveY * player.speed;
+  player.isMoving = moveX !== 0 || moveY !== 0;
 
-  if (moveX !== 0 || moveY !== 0) {
+  if (player.isMoving) {
     player.angle = Math.atan2(moveY, moveX);
     stepSoundTimer -= dt;
     if (stepSoundTimer <= 0) {
@@ -929,6 +937,12 @@ function updatePlayer(dt) {
   } else {
     stepSoundTimer = 0;
   }
+
+  // Smoothly interpolate visual facing angle
+  const angleDiff = normalizeAngle(player.angle - player.renderAngle);
+  player.renderAngle = normalizeAngle(
+    player.renderAngle + angleDiff * Math.min(1, dt * 16)
+  );
 
   // Axis-separated movement for smooth wall sliding
   const nextX = player.x + player.dx * dt;
@@ -962,9 +976,14 @@ function drawPlayer() {
     ctx.stroke();
   }
 
+  const pulse = player.isMoving
+    ? 1 + Math.sin(player.animTime * 14) * 0.06
+    : 1 + Math.sin(player.animTime * 3) * 0.025;
+
   ctx.save();
   ctx.translate(player.x, player.y);
-  ctx.rotate(player.angle);
+  ctx.rotate(player.renderAngle);
+  ctx.scale(pulse, pulse);
 
   // Outer glow / body
   ctx.beginPath();
