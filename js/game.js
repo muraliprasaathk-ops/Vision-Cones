@@ -87,11 +87,15 @@ const guards = [
     x: 380,
     y: 440,
     radius: 15,
-    speed: 90,              // movement speed (px/s)
-    angle: -Math.PI / 2,    // viewing direction (facing up)
-    fov: Math.PI / 3,       // 60-degree vision cone
-    range: 180,             // detection range (px)
-    rotationSpeed: 0.8,     // rotation speed (rad/s)
+    speed: 90,
+    angle: -Math.PI / 2,
+    fov: Math.PI / 3,
+    range: 180,
+    rotationSpeed: 1.1,     // rad/s
+    scanAngles: [-Math.PI / 2, -Math.PI / 6, -Math.PI * 0.83],
+    scanIndex: 0,
+    pauseTimer: 0.6,
+    pauseDuration: 0.8,
     color: "#ef4444",
   },
   {
@@ -99,10 +103,14 @@ const guards = [
     y: 320,
     radius: 15,
     speed: 100,
-    angle: Math.PI,         // facing left
+    angle: Math.PI,
     fov: Math.PI / 3,
     range: 180,
-    rotationSpeed: 1.0,
+    rotationSpeed: 1.2,
+    scanAngles: [Math.PI, Math.PI * 0.65, -Math.PI * 0.65],
+    scanIndex: 0,
+    pauseTimer: 0.5,
+    pauseDuration: 0.7,
     color: "#ef4444",
   },
   {
@@ -110,10 +118,14 @@ const guards = [
     y: 140,
     radius: 15,
     speed: 85,
-    angle: 0,               // facing right
-    fov: Math.PI / 2.5,     // 72-degree vision cone
+    angle: 0,
+    fov: Math.PI / 2.5,
     range: 200,
-    rotationSpeed: 0.7,
+    rotationSpeed: 0.9,
+    scanAngles: [0, Math.PI / 3, -Math.PI / 4],
+    scanIndex: 0,
+    pauseTimer: 0.7,
+    pauseDuration: 0.9,
     color: "#ef4444",
   },
 ];
@@ -234,6 +246,29 @@ function isPlayerInGuardCone(guard) {
 
   // 3. Check line of sight (walls block vision)
   return hasLineOfSight(guard.x, guard.y, player.x, player.y);
+}
+
+function updateGuards(dt) {
+  for (const guard of guards) {
+    if (!guard.scanAngles || guard.scanAngles.length === 0) continue;
+
+    if (guard.pauseTimer > 0) {
+      guard.pauseTimer -= dt;
+      continue;
+    }
+
+    const targetAngle = guard.scanAngles[guard.scanIndex];
+    const diff = normalizeAngle(targetAngle - guard.angle);
+    const maxStep = guard.rotationSpeed * dt;
+
+    if (Math.abs(diff) <= maxStep) {
+      guard.angle = targetAngle;
+      guard.scanIndex = (guard.scanIndex + 1) % guard.scanAngles.length;
+      guard.pauseTimer = guard.pauseDuration;
+    } else {
+      guard.angle = normalizeAngle(guard.angle + Math.sign(diff) * maxStep);
+    }
+  }
 }
 
 function checkDetection() {
@@ -415,6 +450,7 @@ function gameLoop(now) {
 
   if (gameState === "playing") {
     updatePlayer(dt);
+    updateGuards(dt);
     checkDetection();
   }
 
