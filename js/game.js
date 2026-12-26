@@ -102,15 +102,20 @@ const guards = [
     x: 620,
     y: 320,
     radius: 15,
-    speed: 100,
+    speed: 95,
     angle: Math.PI,
     fov: Math.PI / 3,
     range: 180,
     rotationSpeed: 1.2,
-    scanAngles: [Math.PI, Math.PI * 0.65, -Math.PI * 0.65],
-    scanIndex: 0,
-    pauseTimer: 0.5,
-    pauseDuration: 0.7,
+    waypoints: [
+      { x: 620, y: 320 },
+      { x: 620, y: 480 },
+      { x: 420, y: 480 },
+      { x: 620, y: 480 },
+    ],
+    waypointIndex: 1,
+    pauseTimer: 0.4,
+    pauseDuration: 0.6,
     color: "#ef4444",
   },
   {
@@ -250,12 +255,41 @@ function isPlayerInGuardCone(guard) {
 
 function updateGuards(dt) {
   for (const guard of guards) {
-    if (!guard.scanAngles || guard.scanAngles.length === 0) continue;
-
     if (guard.pauseTimer > 0) {
       guard.pauseTimer -= dt;
       continue;
     }
+
+    // Waypoint patrol behaviour
+    if (guard.waypoints && guard.waypoints.length > 1) {
+      const target = guard.waypoints[guard.waypointIndex];
+      const dx = target.x - guard.x;
+      const dy = target.y - guard.y;
+      const dist = Math.hypot(dx, dy);
+      const step = guard.speed * dt;
+
+      if (dist <= step) {
+        guard.x = target.x;
+        guard.y = target.y;
+        guard.waypointIndex = (guard.waypointIndex + 1) % guard.waypoints.length;
+        guard.pauseTimer = guard.pauseDuration;
+      } else {
+        const moveAngle = Math.atan2(dy, dx);
+        guard.angle = moveAngle; // Connect movement direction to vision cone
+        guard.x = Math.max(
+          20 + guard.radius,
+          Math.min(canvas.width - 20 - guard.radius, guard.x + (dx / dist) * step)
+        );
+        guard.y = Math.max(
+          20 + guard.radius,
+          Math.min(canvas.height - 20 - guard.radius, guard.y + (dy / dist) * step)
+        );
+      }
+      continue;
+    }
+
+    // Stationary rotation behaviour
+    if (!guard.scanAngles || guard.scanAngles.length === 0) continue;
 
     const targetAngle = guard.scanAngles[guard.scanIndex];
     const diff = normalizeAngle(targetAngle - guard.angle);
