@@ -41,14 +41,28 @@ const player = {
   color: "#38bdf8",
 };
 
+let gameState = "playing"; // "playing" | "detected"
+
 // Track keyboard input
 const keys = {};
 window.addEventListener("keydown", (e) => {
-  keys[e.key.toLowerCase()] = true;
+  const key = e.key.toLowerCase();
+  keys[key] = true;
+
+  if (key === "r" && gameState === "detected") {
+    resetPlayer();
+  }
 });
 window.addEventListener("keyup", (e) => {
   keys[e.key.toLowerCase()] = false;
 });
+
+function resetPlayer() {
+  player.x = startPoint.x + startPoint.width / 2;
+  player.y = startPoint.y + startPoint.height / 2;
+  player.angle = 0;
+  gameState = "playing";
+}
 
 // Walls and cover obstacles
 const obstacles = [
@@ -156,6 +170,82 @@ function drawObstacles() {
   }
 }
 
+function normalizeAngle(angle) {
+  while (angle > Math.PI) angle -= Math.PI * 2;
+  while (angle < -Math.PI) angle += Math.PI * 2;
+  return angle;
+}
+
+function segmentIntersectsRect(x1, y1, x2, y2, rect) {
+  let t0 = 0;
+  let t1 = 1;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+
+  const checks = [
+    [-dx, x1 - rect.x],
+    [dx, rect.x + rect.width - x1],
+    [-dy, y1 - rect.y],
+    [dy, rect.y + rect.height - y1],
+  ];
+
+  for (const [p, q] of checks) {
+    if (p === 0) {
+      if (q < 0) return false;
+    } else {
+      const r = q / p;
+      if (p < 0) {
+        if (r > t1) return false;
+        if (r > t0) t0 = r;
+      } else {
+        if (r < t0) return false;
+        if (r < t1) t1 = r;
+      }
+    }
+  }
+  return t0 <= t1;
+}
+
+function hasLineOfSight(x1, y1, x2, y2) {
+  for (const wall of obstacles) {
+    if (segmentIntersectsRect(x1, y1, x2, y2, wall)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function isPlayerInGuardCone(guard) {
+  const dx = player.x - guard.x;
+  const dy = player.y - guard.y;
+  const dist = Math.hypot(dx, dy);
+
+  // 1. Check detection range
+  if (dist > guard.range + player.radius) {
+    return false;
+  }
+
+  // 2. Check viewing angle
+  const angleToPlayer = Math.atan2(dy, dx);
+  const angleDiff = Math.abs(normalizeAngle(angleToPlayer - guard.angle));
+  if (angleDiff > guard.fov / 2) {
+    return false;
+  }
+
+  // 3. Check line of sight (walls block vision)
+  return hasLineOfSight(guard.x, guard.y, player.x, player.y);
+}
+
+function checkDetection() {
+  for (const guard of guards) {
+    guard.alerted = isPlayerInGuardCone(guard);
+    if (guard.alerted) {
+      gameState = "detected";
+      return;
+    }
+  }
+}
+
 function drawGuards() {
   for (const guard of guards) {
     // Vision cone
@@ -169,9 +259,13 @@ function drawGuards() {
       guard.angle + guard.fov / 2
     );
     ctx.closePath();
-    ctx.fillStyle = "rgba(250, 204, 21, 0.2)";
+    ctx.fillStyle = guard.alerted
+      ? "rgba(239, 68, 68, 0.35)"
+      : "rgba(250, 204, 21, 0.2)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+    ctx.strokeStyle = guard.alerted
+      ? "rgba(239, 68, 68, 0.85)"
+      : "rgba(250, 204, 21, 0.55)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -296,13 +390,33 @@ function drawPlayer() {
   ctx.restore();
 }
 
+function drawOverlay() {
+  if (gameState !== "detected") return;
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.7)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#f87171";
+  ctx.font = "bold 42px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText("DETECTED!", canvas.width / 2, canvas.height / 2 - 18);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "18px system-ui, sans-serif";
+  ctx.fillText("Press R to Restart", canvas.width / 2, canvas.height / 2 + 24);
+}
+
 let lastTime = performance.now();
 
 function gameLoop(now) {
   const dt = Math.min((now - lastTime) / 1000, 0.05); // Cap delta time
   lastTime = now;
 
-  updatePlayer(dt);
+  if (gameState === "playing") {
+    updatePlayer(dt);
+    checkDetection();
+  }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -312,6 +426,7 @@ function gameLoop(now) {
   drawObstacles();
   drawGuards();
   drawPlayer();
+  drawOverlay();
 
   requestAnimationFrame(gameLoop);
 }
