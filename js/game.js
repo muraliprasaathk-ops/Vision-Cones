@@ -3,42 +3,211 @@ const ctx = canvas.getContext("2d");
 
 const GRID_SIZE = 40;
 
-// Designated movement zones (open training floor)
-const movementZones = [
-  { x: 40, y: 40, width: 880, height: 560 },
+const levels = [
+  {
+    name: "Level 1: Training Ground",
+    movementZones: [{ x: 40, y: 40, width: 880, height: 560 }],
+    startPoint: { x: 60, y: 500, width: 80, height: 80, color: "#60a5fa" },
+    exitPoint: { x: 820, y: 60, width: 80, height: 80, color: "#4ade80" },
+    obstacles: [
+      { x: 0, y: 0, width: 960, height: 20 },
+      { x: 0, y: 620, width: 960, height: 20 },
+      { x: 0, y: 0, width: 20, height: 640 },
+      { x: 940, y: 0, width: 20, height: 640 },
+      { x: 260, y: 340, width: 120, height: 40 },
+      { x: 560, y: 220, width: 120, height: 40 },
+    ],
+    movingObstacles: [],
+    guards: [
+      {
+        x: 420,
+        y: 440,
+        radius: 15,
+        speed: 75,
+        angle: -Math.PI / 2,
+        fov: Math.PI / 3,
+        range: 170,
+        rotationSpeed: 0.75,
+        scanAngles: [-Math.PI / 2, 0, Math.PI / 2, 0],
+        scanIndex: 0,
+        pauseTimer: 0.8,
+        pauseDuration: 1.0,
+        color: "#ef4444",
+      },
+      {
+        x: 620,
+        y: 160,
+        radius: 15,
+        speed: 75,
+        angle: Math.PI,
+        fov: Math.PI / 3,
+        range: 170,
+        rotationSpeed: 0.75,
+        waypoints: [
+          { x: 620, y: 160 },
+          { x: 460, y: 160 },
+        ],
+        waypointIndex: 1,
+        pauseTimer: 0.8,
+        pauseDuration: 1.0,
+        color: "#ef4444",
+      },
+    ],
+  },
+  {
+    name: "Level 2: Security Wing",
+    movementZones: [
+      { x: 40, y: 460, width: 220, height: 140 },
+      { x: 220, y: 240, width: 480, height: 240 },
+      { x: 660, y: 60, width: 260, height: 260 },
+      { x: 140, y: 60, width: 540, height: 140 },
+    ],
+    startPoint: { x: 60, y: 500, width: 80, height: 80, color: "#60a5fa" },
+    exitPoint: { x: 820, y: 60, width: 80, height: 80, color: "#4ade80" },
+    obstacles: [
+      { x: 0, y: 0, width: 960, height: 20 },
+      { x: 0, y: 620, width: 960, height: 20 },
+      { x: 0, y: 0, width: 20, height: 640 },
+      { x: 940, y: 0, width: 20, height: 640 },
+      // Narrow passages & strategic cover
+      { x: 200, y: 420, width: 40, height: 200 },
+      { x: 200, y: 200, width: 220, height: 40 },
+      { x: 520, y: 200, width: 40, height: 220 },
+      { x: 680, y: 380, width: 180, height: 40 },
+      { x: 360, y: 60, width: 40, height: 100 },
+      { x: 660, y: 160, width: 140, height: 40 },
+    ],
+    movingObstacles: [
+      {
+        x: 320,
+        y: 340,
+        width: 80,
+        height: 28,
+        startX: 280,
+        endX: 420,
+        speed: 70,
+        dir: 1,
+      },
+      {
+        x: 680,
+        y: 260,
+        width: 28,
+        height: 80,
+        startY: 220,
+        endY: 320,
+        speed: 65,
+        dir: 1,
+      },
+    ],
+    guards: [
+      {
+        x: 360,
+        y: 480,
+        radius: 15,
+        speed: 95,
+        angle: -Math.PI / 2,
+        fov: Math.PI / 3,
+        range: 180,
+        rotationSpeed: 1.1,
+        scanAngles: [-Math.PI / 2, -Math.PI / 6, -Math.PI * 0.83, -Math.PI / 6],
+        scanIndex: 0,
+        pauseTimer: 0.5,
+        pauseDuration: 0.7,
+        color: "#ef4444",
+      },
+      {
+        x: 620,
+        y: 300,
+        radius: 15,
+        speed: 105,
+        angle: Math.PI,
+        fov: Math.PI / 3,
+        range: 185,
+        rotationSpeed: 1.2,
+        waypoints: [
+          { x: 620, y: 300 },
+          { x: 620, y: 500 },
+          { x: 440, y: 500 },
+          { x: 620, y: 500 },
+        ],
+        waypointIndex: 1,
+        pauseTimer: 0.4,
+        pauseDuration: 0.6,
+        color: "#ef4444",
+      },
+      {
+        x: 480,
+        y: 120,
+        radius: 15,
+        speed: 90,
+        angle: 0,
+        fov: Math.PI / 2.5,
+        range: 190,
+        rotationSpeed: 1.0,
+        waypoints: [
+          { x: 440, y: 120 },
+          { x: 620, y: 120 },
+        ],
+        waypointIndex: 1,
+        pauseTimer: 0.5,
+        pauseDuration: 0.7,
+        color: "#ef4444",
+      },
+      {
+        x: 780,
+        y: 260,
+        radius: 15,
+        speed: 90,
+        angle: Math.PI,
+        fov: Math.PI / 3,
+        range: 175,
+        rotationSpeed: 1.1,
+        scanAngles: [Math.PI, -Math.PI / 2, Math.PI / 2, -Math.PI / 2],
+        scanIndex: 0,
+        pauseTimer: 0.6,
+        pauseDuration: 0.8,
+        color: "#ef4444",
+      },
+    ],
+  },
 ];
 
-// Visible starting point
-const startPoint = {
-  x: 60,
-  y: 500,
-  width: 80,
-  height: 80,
-  color: "#60a5fa",
-};
+let currentLevelIndex = 0;
+let movementZones = [];
+let startPoint = {};
+let exitPoint = {};
+let obstacles = [];
+let movingObstacles = [];
+let guards = [];
 
-// Visible destination area
-const exitPoint = {
-  x: 820,
-  y: 60,
-  width: 80,
-  height: 80,
-  color: "#4ade80",
-};
-
-// Player positioned at the start zone
 const player = {
-  x: startPoint.x + startPoint.width / 2,
-  y: startPoint.y + startPoint.height / 2,
+  x: 100,
+  y: 540,
   radius: 14,
-  speed: 220, // pixels per second
-  angle: 0,   // facing direction in radians
+  speed: 220,
+  angle: 0,
   dx: 0,
   dy: 0,
   color: "#38bdf8",
 };
 
-let gameState = "playing"; // "playing" | "detected"
+let gameState = "playing"; // "playing" | "detected" | "won"
+
+function loadLevel(index) {
+  currentLevelIndex = index;
+  const lvl = levels[currentLevelIndex];
+  movementZones = lvl.movementZones;
+  startPoint = lvl.startPoint;
+  exitPoint = lvl.exitPoint;
+  obstacles = lvl.obstacles;
+  movingObstacles = lvl.movingObstacles.map((m) => ({ ...m }));
+  guards = lvl.guards.map((g) => ({
+    ...g,
+    waypoints: g.waypoints ? g.waypoints.map((w) => ({ ...w })) : undefined,
+    alerted: false,
+  }));
+  resetPlayer();
+}
 
 // Track keyboard input
 const keys = {};
@@ -46,8 +215,13 @@ window.addEventListener("keydown", (e) => {
   const key = e.key.toLowerCase();
   keys[key] = true;
 
-  if (key === "r" && (gameState === "detected" || gameState === "won")) {
-    resetPlayer();
+  if (key === "r") {
+    if (gameState === "detected") {
+      resetPlayer();
+    } else if (gameState === "won") {
+      const nextIndex = (currentLevelIndex + 1) % levels.length;
+      loadLevel(nextIndex);
+    }
   }
 });
 window.addEventListener("keyup", (e) => {
@@ -61,7 +235,34 @@ function resetPlayer() {
   gameState = "playing";
 }
 
-// Walls and cover obstacles (minimal, beginner-friendly layout)
+function getAllObstacles() {
+  return obstacles.concat(movingObstacles);
+}
+
+function updateMovingObstacles(dt) {
+  for (const m of movingObstacles) {
+    if (m.startX !== undefined && m.endX !== undefined) {
+      m.x += m.dir * m.speed * dt;
+      if (m.x >= m.endX) {
+        m.x = m.endX;
+        m.dir = -1;
+      } else if (m.x <= m.startX) {
+        m.x = m.startX;
+        m.dir = 1;
+      }
+    }
+    if (m.startY !== undefined && m.endY !== undefined) {
+      m.y += m.dir * m.speed * dt;
+      if (m.y >= m.endY) {
+        m.y = m.endY;
+        m.dir = -1;
+      } else if (m.y <= m.startY) {
+        m.y = m.startY;
+        m.dir = 1;
+      }
+    }
+  }
+}
 const obstacles = [
   // Outer perimeter walls
   { x: 0, y: 0, width: 960, height: 20 },
@@ -161,6 +362,14 @@ function drawObstacles() {
     ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
     ctx.strokeRect(wall.x, wall.y, wall.width, wall.height);
   }
+
+  // Moving environmental blockers
+  ctx.fillStyle = "#6366f1";
+  ctx.strokeStyle = "#a5b4fc";
+  for (const m of movingObstacles) {
+    ctx.fillRect(m.x, m.y, m.width, m.height);
+    ctx.strokeRect(m.x, m.y, m.width, m.height);
+  }
 }
 
 function normalizeAngle(angle) {
@@ -200,7 +409,7 @@ function segmentIntersectsRect(x1, y1, x2, y2, rect) {
 }
 
 function hasLineOfSight(x1, y1, x2, y2) {
-  for (const wall of obstacles) {
+  for (const wall of getAllObstacles()) {
     if (segmentIntersectsRect(x1, y1, x2, y2, wall)) {
       return false;
     }
@@ -311,7 +520,7 @@ function castRay(originX, originY, angle, maxRange) {
     const px = originX + cos * dist;
     const py = originY + sin * dist;
 
-    for (const wall of obstacles) {
+    for (const wall of getAllObstacles()) {
       if (
         px >= wall.x &&
         px <= wall.x + wall.width &&
@@ -407,7 +616,7 @@ function collidesWithObstacles(x, y, radius) {
     return true;
   }
 
-  for (const wall of obstacles) {
+  for (const wall of getAllObstacles()) {
     if (circleRectCollide(x, y, radius, wall)) {
       return true;
     }
@@ -501,8 +710,26 @@ function drawOverlay() {
 
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "18px system-ui, sans-serif";
-    ctx.fillText("Press R to Play Again", canvas.width / 2, canvas.height / 2 + 24);
+    const nextLabel =
+      currentLevelIndex < levels.length - 1
+        ? "Press R for Next Level"
+        : "Press R to Play Again";
+    ctx.fillText(nextLabel, canvas.width / 2, canvas.height / 2 + 24);
   }
+}
+
+function drawHud() {
+  ctx.fillStyle = "rgba(15, 23, 42, 0.75)";
+  ctx.fillRect(28, 28, 230, 32);
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(28, 28, 230, 32);
+
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = "bold 14px system-ui, sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(levels[currentLevelIndex].name, 40, 44);
 }
 
 let lastTime = performance.now();
@@ -513,6 +740,7 @@ function gameLoop(now) {
 
   if (gameState === "playing") {
     updatePlayer(dt);
+    updateMovingObstacles(dt);
     updateGuards(dt);
     checkDetection();
   }
@@ -525,9 +753,11 @@ function gameLoop(now) {
   drawObstacles();
   drawGuards();
   drawPlayer();
+  drawHud();
   drawOverlay();
 
   requestAnimationFrame(gameLoop);
 }
 
+loadLevel(0);
 requestAnimationFrame(gameLoop);
